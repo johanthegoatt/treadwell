@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treadwell — staircase planner</title>
+<meta name="description" content="Plan a staircase that fits your floor-to-floor height and passes the UK building rules: the number of steps, the exact rise, the going, the pitch, and the floor length it uses. Runs in your browser, nothing uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b4532a'/%3E%3Cpath d='M6 24h5v-5h5v-5h5v-5h5' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="6" fill="#b4532a"/><path d="M6 24h5v-5h5v-5h5v-5h5" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+    </span>
+    <div>
+      <h1>Treadwell</h1>
+      <p class="tag">Plan a staircase that fits the height and passes the rules.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <h2>Your stair</h2>
+
+      <fieldset class="units">
+        <legend>Units</legend>
+        <label><input type="radio" name="unit" value="mm" checked> Millimetres</label>
+        <label><input type="radio" name="unit" value="in"> Inches</label>
+      </fieldset>
+
+      <div class="field">
+        <label for="totalRise">Floor-to-floor height <span class="hint">finished floor below to finished floor above</span></label>
+        <div class="with-unit">
+          <input id="totalRise" type="number" min="0" step="any" inputmode="decimal" value="2600">
+          <span class="unit" data-unit>mm</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="going">Going (tread depth) <span class="hint">how deep each step is, nosing to nosing</span></label>
+        <div class="with-unit">
+          <input id="going" type="number" min="0" step="any" inputmode="decimal" value="240">
+          <span class="unit" data-unit>mm</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="preferredRise">Preferred step height <span class="hint">roughly how tall each step; I round to whole steps</span></label>
+        <div class="with-unit">
+          <input id="preferredRise" type="number" min="0" step="any" inputmode="decimal" value="190">
+          <span class="unit" data-unit>mm</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="run">Floor length you have <span class="hint">optional — leave blank if there's no limit</span></label>
+        <div class="with-unit">
+          <input id="run" type="number" min="0" step="any" inputmode="decimal" placeholder="optional">
+          <span class="unit" data-unit>mm</span>
+        </div>
+      </div>
+
+      <label class="check"><input id="loft" type="checkbox"> This is a loft conversion stair (1800mm headroom allowed)</label>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <h2>Your steps</h2>
+      <div class="figs">
+        <div class="fig"><span class="fig-num" id="risers">—</span><span class="fig-lab">steps (risers)</span></div>
+        <div class="fig"><span class="fig-num" id="riseOut">—</span><span class="fig-lab">rise each</span></div>
+        <div class="fig"><span class="fig-num" id="pitchOut">—</span><span class="fig-lab">pitch</span></div>
+        <div class="fig"><span class="fig-num" id="runOut">—</span><span class="fig-lab">floor length used</span></div>
+      </div>
+      <p class="buy" id="summary">Put in your floor-to-floor height and I'll lay out the steps.</p>
+
+      <svg id="draw" class="draw" viewBox="0 0 400 220" role="img" aria-label="Side view of the stair, drawn to scale"></svg>
+
+      <h3 class="sub">Against the home-stair rules (Approved Document K)</h3>
+      <ul class="checks" id="checks"></ul>
+      <p class="fineprint">A guide to a compliant private stair in England. Your building control officer has the final say, and other rules apply to handrails, guarding and open risers.</p>
+    </section>
+  </form>
+
+  <div class="mascot">
+    <button id="newt" class="newt" aria-label="Newt the newel post — tap for a tip">
+      <svg viewBox="0 0 64 80" width="72" height="90" aria-hidden="true">
+        <rect x="20" y="24" width="24" height="52" rx="4" fill="#b4532a"/>
+        <rect x="16" y="20" width="32" height="10" rx="3" fill="#8f3f1f"/>
+        <circle cx="32" cy="12" r="10" fill="#d1753f"/>
+        <circle cx="28" cy="40" r="2.3" fill="#2a1a12"/>
+        <circle cx="36" cy="40" r="2.3" fill="#2a1a12"/>
+        <path id="newt-mouth" d="M 25 40 Q 32 46 39 40" fill="none" stroke="#2a1a12" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="newt-bubble" class="bubble" role="status" aria-live="polite"></div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Everything runs here in your browser. Nothing you type leaves the page.</p>
+  <p><a href="https://github.com/johanthegoatt/treadwell">Source on GitHub</a></p>
+</footer>
+
+<script src="src/core.js"></script>
+<script src="src/newt.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
