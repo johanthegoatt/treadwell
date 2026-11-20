@@ -1,0 +1,10 @@
+{
+  "name": "treadwell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tell it your floor-to-floor height and the tread depth you want, and it lays out a staircase that divides into equal steps and passes the UK home-stair rules: the number of steps, the exact rise, the going, the pitch, and the floor length it uses, drawn to scale. Runs in the browser, nothing uploaded. With Newt the newel post.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
