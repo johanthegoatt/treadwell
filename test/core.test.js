@@ -97,3 +97,37 @@ test("a loft stair is allowed the reduced 1800mm headroom", () => {
   assert.strictEqual(normal.headroom, 2000);
   assert.strictEqual(loft.headroom, 1800);
 });
+
+// --- Handrail and guarding (Approved Document K sections 1 and 3) ---
+
+test("a flight up to 1000mm wide needs a handrail on one side, wider needs both", () => {
+  assert.strictEqual(T.guarding({ totalRise: 2600, going: 240, width: 900 }).handrailSides, 1);
+  assert.strictEqual(T.guarding({ totalRise: 2600, going: 240, width: 1000 }).handrailSides, 1);
+  assert.strictEqual(T.guarding({ totalRise: 2600, going: 240, width: 1200 }).handrailSides, 2);
+});
+
+test("handrail and guarding heights follow the home-stair figures", () => {
+  const g = T.guarding({ totalRise: 2600, going: 240, width: 900 });
+  assert.strictEqual(g.handrailMin, 900);
+  assert.strictEqual(g.handrailMax, 1000);
+  assert.strictEqual(g.guardingHeight, 900);
+  assert.strictEqual(g.maxGap, 100);
+});
+
+test("balusters are spaced so no 100mm sphere passes between them", () => {
+  const g = T.guarding({ totalRise: 2600, going: 240, width: 900 });
+  // 14 risers, 13 goings of 240 = 3120mm run, 2600mm rise -> ~4061mm raked.
+  assert.ok(g.railLength > 4000 && g.railLength < 4120, "raked length ~4061mm, got " + g.railLength);
+  assert.ok(g.spindles >= 2);
+  assert.ok(g.gap < 100, "every gap must be under 100mm, got " + g.gap);
+});
+
+test("guarding reports the raked length in inches when asked", () => {
+  const g = T.guarding({ totalRise: 102.36, going: 9.45, width: 35.4, unit: "in" });
+  assert.strictEqual(g.unit, "in");
+  assert.ok(g.gap < 3.94); // 100mm is 3.94in, the gap stays under it
+});
+
+test("guarding waits for a floor height", () => {
+  assert.strictEqual(T.guarding({ going: 240, width: 900 }).ok, false);
+});
