@@ -64,6 +64,14 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="width">Flight width <span class="hint">the clear width of the stair, for the handrail and balustrade</span></label>
+        <div class="with-unit">
+          <input id="width" type="number" min="0" step="any" inputmode="decimal" value="900">
+          <span class="unit" data-unit>mm</span>
+        </div>
+      </div>
+
       <label class="check"><input id="loft" type="checkbox"> This is a loft conversion stair (1800mm headroom allowed)</label>
     </section>
 
@@ -81,7 +89,11 @@
 
       <h3 class="sub">Against the home-stair rules (Approved Document K)</h3>
       <ul class="checks" id="checks"></ul>
-      <p class="fineprint">A guide to a compliant private stair in England. Your building control officer has the final say, and other rules apply to handrails, guarding and open risers.</p>
+
+      <h3 class="sub">Handrail and guarding</h3>
+      <ul class="guard" id="guard"></ul>
+
+      <p class="fineprint">A guide to a compliant private stair in England. Your building control officer has the final say, and other details apply to open risers, tapered treads and landings.</p>
     </section>
   </form>
 

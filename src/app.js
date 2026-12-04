@@ -23,6 +23,7 @@
       totalRise: num("totalRise"),
       going: num("going"),
       preferredRise: num("preferredRise"),
+      width: num("width"),
       loft: $("loft").checked
     };
   }
@@ -41,6 +42,7 @@
       $("runOut").textContent = "—";
       $("summary").textContent = "Put in your floor-to-floor height and I'll lay out the steps.";
       $("checks").innerHTML = "";
+      $("guard").innerHTML = "";
       drawStair(0, 0, 0, unit);
       if (window.Newt) window.Newt.context({ hasRise: false });
       return;
@@ -96,6 +98,7 @@
     }
 
     drawStair(p.risers, p.rise, p.going, unit);
+    renderGuard(f, unit);
 
     // Is anything close to a limit? Nudge Newt to "watch".
     var watch = p.ok && (
@@ -107,6 +110,35 @@
     if (window.Newt) {
       window.Newt.context({ hasRise: true, ok: p.ok, watch: watch, tooLong: tooLong });
     }
+  }
+
+  // The handrail and guarding list.
+  function renderGuard(f, unit) {
+    var g = T.guarding(f);
+    var ul = $("guard");
+    ul.innerHTML = "";
+    if (!g.ok) return;
+    var rows = [
+      ["Handrail", g.handrailSides === 2
+        ? "both sides (the flight is wider than 1000" + unit + ")"
+        : "one side is enough (the flight is 1000" + unit + " or less)"],
+      ["Handrail height", g.handrailMin + "–" + g.handrailMax + unit + " above the pitch line"],
+      ["Guarding height", g.guardingHeight + unit + " to the flight and landing"],
+      ["Balusters", g.spindles + " at " + fmtLen(g.spindleWidth, unit) +
+        ", about " + fmtLen(g.gap, unit) + " apart (under the " + g.maxGap + unit + " gap)"],
+      ["Rail length up the slope", fmtLen(g.railLength, unit)]
+    ];
+    rows.forEach(function (r) {
+      var li = document.createElement("li");
+      var lab = document.createElement("span");
+      lab.className = "c-label";
+      lab.textContent = r[0];
+      var det = document.createElement("span");
+      det.className = "c-detail";
+      det.textContent = r[1];
+      li.appendChild(lab); li.appendChild(det);
+      ul.appendChild(li);
+    });
   }
 
   // Draw the stair side-on, to scale, inside the SVG. One triangle of steps plus
