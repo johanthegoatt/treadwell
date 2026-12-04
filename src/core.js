@@ -146,6 +146,63 @@
     };
   }
 
+  // Handrail and guarding for the same stair, from Approved Document K section 1
+  // (handrails) and section 3 (guarding) for a home. Pass the flight width along
+  // with the stair; the rise and going come from plan(). It gives:
+  //
+  //   - how many sides need a handrail: one on a flight up to 1000mm wide, both
+  //     sides when it is wider than that;
+  //   - the handrail height, 900mm to 1000mm above the pitch line;
+  //   - the guarding (balustrade) height, 900mm for a flight or landing in a home;
+  //   - how many balusters fill the raked length so that no 100mm sphere can pass
+  //     between them, which is the rule that stops a small child slipping through.
+  //
+  // The handrail and the guarding both run up the slope, so their length is the
+  // raked length, not the floor length.
+  function guarding(opts) {
+    opts = opts || {};
+    var toMm = opts.unit === "in" ? 25.4 : 1;
+    var fromMm = opts.unit === "in" ? 1 / 25.4 : 1;
+    var dp = opts.unit === "in" ? 2 : 1;
+
+    var totalRiseMm = clampNum(opts.totalRise) * toMm;
+    if (!(totalRiseMm > 0)) return { ok: false, reason: "needRise" };
+
+    var p = plan(opts);
+    var totalGoingMm = p.totalGoing * toMm;
+    var widthMm = clampNum(opts.width) * toMm;
+    var twoSides = widthMm > 1000;
+
+    var railLenMm = Math.sqrt(totalRiseMm * totalRiseMm + totalGoingMm * totalGoingMm);
+
+    // 41mm is a common stock baluster; keep every gap under 100mm by spacing the
+    // balusters no more than one baluster plus 99mm apart, with one at each end.
+    var spindleWidthMm = (clampNum(opts.spindleWidth) || 41) * toMm;
+    var maxGapMm = 99;
+    var spindles = 2;
+    if (railLenMm > spindleWidthMm) {
+      spindles = Math.ceil((railLenMm - spindleWidthMm) / (spindleWidthMm + maxGapMm)) + 1;
+      if (spindles < 2) spindles = 2;
+    }
+    var gapMm = spindles > 1 ? (railLenMm - spindles * spindleWidthMm) / (spindles - 1) : 0;
+    if (gapMm < 0) gapMm = 0;
+
+    return {
+      ok: true,
+      unit: opts.unit === "in" ? "in" : "mm",
+      handrailSides: widthMm > 0 ? (twoSides ? 2 : 1) : 1,
+      width: round(widthMm * fromMm, dp),
+      handrailMin: round(900 * fromMm, dp),
+      handrailMax: round(1000 * fromMm, dp),
+      guardingHeight: round(900 * fromMm, dp),
+      maxGap: round(100 * fromMm, dp),
+      railLength: round(railLenMm * fromMm, dp),
+      spindleWidth: round(spindleWidthMm * fromMm, dp),
+      spindles: spindles,
+      gap: round(gapMm * fromMm, dp)
+    };
+  }
+
   // Does this stair fit a run of floor length you have? Returns the overshoot
   // (positive if it's too long for the space) in the working unit.
   function fitsRun(opts, availableRun) {
@@ -165,6 +222,7 @@
     pitch: pitch,
     riserCount: riserCount,
     plan: plan,
+    guarding: guarding,
     fitsRun: fitsRun
   };
 });
